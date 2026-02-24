@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Ciclos/Estructuras de repetición (bucles).csproj" />
+  <Project Path="EjerciciosPractica/EjerciciosPractica.csproj" />
+  <Project Path="EstructurasDeDecisión(condicionales)/EstructurasDeDecisión(condicionales).csproj" />
+  <Project Path="EstructurasDeManejoDeErrores/EstructurasDeManejoDeErrores.csproj" />
+  <Project Path="HolaMundo/HolaMundo.csproj" />
+</Solution>
