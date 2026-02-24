@@ -9,22 +9,16 @@ namespace EjerciciosPractica.Facturas
         static void Main(string[] args)
         {
             List<Factura> facturas = new List<Factura>();
-            //Factura f = new Factura();
-
-            //f.Numero = 1;
-            //f.Cliente = "Erick San Martin";
-            //f.Fecha = DateTime.Now;
-            //f.MontoNeto = 100000m;
-            //f.Iva = 0.19m;
-            //f.Estado = "Pendiente";
-            //Console.WriteLine($"El monto total de la factura es {f.CalcularTotal()}");
+            int numBuscado;
+            //Factura? encontrada = null; //Variable para guardar la factura encontrada; por ahora está vacía
 
             while (true)
             {
                 Console.WriteLine("\n1. Crear factura");
                 Console.WriteLine("2. Listar facturas");
                 Console.WriteLine("3. Buscar factura por número");
-                Console.WriteLine("4. Salir");
+                Console.WriteLine("4. Cambiar estado de factura");
+                Console.WriteLine("5. Salir");
                 Console.Write("Seleccione una opción: ");
 
 
@@ -74,16 +68,19 @@ namespace EjerciciosPractica.Facturas
                             while (true)
                             {
                                 Console.Write("Ingresar estado (Pendiente/Pagada): ");
-                                estadoFactura = Console.ReadLine()?? "";
+                                estadoFactura = (Console.ReadLine() ?? "").Trim();
 
-                                if (!string.IsNullOrWhiteSpace(estadoFactura))
+                                if (string.IsNullOrWhiteSpace(estadoFactura))
+                                {
+                                    Console.WriteLine("Estado inválido (no puede estar vacío).");
+                                    continue;
+                                }
+
+                                if (estadoFactura.Equals("Pendiente", StringComparison.OrdinalIgnoreCase) ||
+                                    estadoFactura.Equals("Pagada", StringComparison.OrdinalIgnoreCase))
+                                {
                                     break;
-
-                                Console.WriteLine("Estado inválido (no puede estar vacío).");
-
-                                if (estadoFactura.Equals("Pendiente", StringComparison.OrdinalIgnoreCase) || estadoFactura.Equals("Pagada", StringComparison.OrdinalIgnoreCase))
-                                    // StringComparison.OrdinalIgnoreCase permite comparar strings sin diferenciar mayúsculas/minúsculas.
-                                    break;
+                                }
 
                                 Console.WriteLine("Estado inválido. Escribe Pendiente o Pagada.");
                             }
@@ -103,18 +100,19 @@ namespace EjerciciosPractica.Facturas
                         }
 
                     case 2:
-
-                        if (facturas.Count == 0)
                         {
-                            Console.WriteLine("No hay facturas registradas.");
+                            if (facturas.Count == 0)
+                            {
+                                Console.WriteLine("No hay facturas registradas.");
+                                break;
+                            }
+
+                            foreach (Factura fac in facturas)
+                            {
+                                Console.WriteLine($"N°Factura: {fac.Numero} - {fac.Cliente} - Total: {fac.CalcularTotal()} - Estado: {fac.Estado}");
+                            }
                             break;
                         }
-
-                        foreach (Factura fac in facturas)
-                        {
-                            Console.WriteLine($"N°Factura: {fac.Numero} - {fac.Cliente} - Total: {fac.CalcularTotal()} - Estado: {fac.Estado}");
-                        }
-                        break;
 
                     case 3:
                         {
@@ -125,13 +123,14 @@ namespace EjerciciosPractica.Facturas
                             }
 
                             Console.Write("Ingrese el número de factura a buscar: ");
-                            if (!int.TryParse(Console.ReadLine(), out int numBuscado))
+                            if (!int.TryParse(Console.ReadLine(), out numBuscado))
                             {
                                 Console.WriteLine("Número inválido.");
                                 break;
                             }
 
-                            Factura? encontrada = null;  //Variable para guardar la factura encontrada; por ahora está vacía
+                            Factura? encontrada = null; //Variable para guardar la factura encontrada; por ahora está vacía
+                            encontrada = null;
 
                             foreach (Factura fac in facturas)
                             {
@@ -162,11 +161,80 @@ namespace EjerciciosPractica.Facturas
                         }
 
                     case 4:
-                        Console.WriteLine("Saliendo del sistema...");
-                        return;
+                        {
+                            if (facturas.Count == 0)
+                            {
+                                Console.WriteLine("No hay facturas registradas.");
+                                break;
+                            }
+
+                            Console.Write("Ingrese el numero de la factura a buscar: ");
+                            if (!int.TryParse(Console.ReadLine(), out numBuscado))
+                            {
+                                Console.WriteLine("Número inválido.");
+                                break;
+                            }
+
+                            Factura? encontrada = null; //Variable para guardar la factura encontrada; por ahora está vacía
+
+                            encontrada = null;
+
+                            foreach (Factura fac in facturas)
+                            {
+                                if(fac.Numero == numBuscado)
+                                { 
+                                    encontrada = fac; 
+                                    break;
+                                }
+                                   
+                            }
+                            if (encontrada != null)
+                            {
+                                
+                                Console.WriteLine("Factura encontrada");
+
+                                string nuevoEstado;
+                                while (true)
+                                {
+                                    Console.Write("Ingresar nuevo estado (Pendiente/Pagada): ");
+                                    nuevoEstado = Console.ReadLine() ?? "";
+
+                                    if (!string.IsNullOrWhiteSpace(nuevoEstado))
+                                    {
+                                        if (!nuevoEstado.Equals(encontrada.Estado, StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            if (nuevoEstado.Equals("Pendiente", StringComparison.OrdinalIgnoreCase) || nuevoEstado.Equals("Pagada", StringComparison.OrdinalIgnoreCase))
+                                            {
+                                                encontrada.Estado = nuevoEstado;
+                                                Console.WriteLine("Estado Actualizado correctamente.");
+                                                break;
+                                            }
+                                            Console.WriteLine("Estado inválido. Escribe Pendiente o Pagada.");
+                                        }
+                                        else if(nuevoEstado == encontrada.Estado)
+                                            Console.WriteLine("El nuevo estado debe ser distinto al estado actual de la factura.");
+                                        
+                                    }
+                                    else if(string.IsNullOrWhiteSpace(nuevoEstado))
+                                        Console.WriteLine("Estado invalido. No puede estar vacio");
+                                }
+                            }
+                            else
+                                Console.WriteLine("Factura no encontrada");
+                            break;
+                        }
+                            
+                    case 5:
+                        {
+                            Console.WriteLine("Saliendo del sistema...");
+                            return;
+
+                        }
+                    default:
+                        Console.WriteLine("Opción no válida. Elige una opción del menú.");
+                        break;
                 }
             }
-
         }
     }
 }
