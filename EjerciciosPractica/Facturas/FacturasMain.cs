@@ -18,7 +18,8 @@ namespace EjerciciosPractica.Facturas
                 Console.WriteLine("2. Listar facturas");
                 Console.WriteLine("3. Buscar factura por número");
                 Console.WriteLine("4. Cambiar estado de factura");
-                Console.WriteLine("5. Salir");
+                Console.WriteLine("5. Eliminar factura");
+                Console.WriteLine("6. Salir");
                 Console.Write("Seleccione una opción: ");
 
 
@@ -223,8 +224,48 @@ namespace EjerciciosPractica.Facturas
                                 Console.WriteLine("Factura no encontrada");
                             break;
                         }
-                            
+
                     case 5:
+                        {
+                            if (facturas.Count == 0)
+                            {
+                                Console.WriteLine("No hay facturas registradas.");
+                                break;
+                            }
+                            Console.Write("Ingrese el numero de la factura a eliminar: ");
+                            if (!int.TryParse(Console.ReadLine(), out numBuscado))
+                            {
+                                Console.WriteLine("Número inválido.");
+                                break;
+                            }
+
+                            Factura? encontrada = null;
+
+                            foreach (Factura fac in facturas)
+                            {
+                                if(fac.Numero == numBuscado)
+                                {
+                                    encontrada = fac;
+                                    break;
+                                }
+                            }
+
+                            if(encontrada != null)
+                            {
+                                Console.WriteLine("Factura encontrada");
+                                Console.WriteLine("------------------");
+                                Console.WriteLine("Eliminando factura");
+                                facturas.Remove(encontrada);
+                                Console.WriteLine("Factura eliminada");
+
+                                break;
+                            }
+                            else
+                                Console.WriteLine("Factura no encontrada");
+                            break;
+                        }
+                            
+                    case 6:
                         {
                             Console.WriteLine("Saliendo del sistema...");
                             return;
