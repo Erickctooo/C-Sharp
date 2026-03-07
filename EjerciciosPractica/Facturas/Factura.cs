@@ -1,54 +1,56 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace EjerciciosPractica.Facturas
 {
     public class Factura
     {
-        public int Numero { get; set; }
-        public string Cliente { get; set; }
-        public DateTime Fecha { get; set; }
-        public decimal MontoNeto { get; set; }
-        public decimal Iva { get; set; }
-        public string Estado { get; set; }
+        public int Numero { get; private set; }
+        public string Cliente { get; private set; }
+        public DateTime Fecha { get; private set; }
+        public decimal MontoNeto { get; private set; }
+        public decimal Iva { get; private set; }
+        public string Estado { get; private set; }
 
-        //public Factura(int numero, string cliente, DateTime fecha, decimal montoNeto, decimal iva, string estado)
-        //{
-        //    if (numero <= 0) throw new ArgumentException("El número debe ser mayor a 0.");
-        //    if (string.IsNullOrWhiteSpace(cliente)) throw new ArgumentException("El cliente no puede estar vacío.");
-        //    if (montoNeto <= 0) throw new ArgumentException("El monto neto debe ser mayor a 0.");
-        //    if (iva < 0 || iva > 1) throw new ArgumentException("El IVA debe estar entre 0 y 1 (ej: 0.19).");
-        //    if (string.IsNullOrWhiteSpace(estado)) throw new ArgumentException("El estado no puede estar vacío.");
-
-        //    Numero = numero;
-        //    Cliente = cliente;
-        //    Fecha = fecha;
-        //    MontoNeto = montoNeto;
-        //    Iva = iva;
-        //    Estado = estado;
-        //}
-        
-        public Factura(int numero, string cliente, decimal montoNeto, string estado )
+        public Factura(int numero, string cliente, decimal montoNeto, string estado)
         {
-            if (numero <= 0) throw new ArgumentException("El número debe ser mayor a 0."); //throw = “lanzo el error”
+            if (numero <= 0) throw new ArgumentException("El número debe ser mayor a 0.");
             if (string.IsNullOrWhiteSpace(cliente)) throw new ArgumentException("El cliente no puede estar vacío.");
             if (montoNeto <= 0) throw new ArgumentException("El monto neto debe ser mayor a 0.");
             if (string.IsNullOrWhiteSpace(estado)) throw new ArgumentException("El estado no puede estar vacío.");
 
+            if (!estado.Equals("Pendiente", StringComparison.OrdinalIgnoreCase) &&
+                !estado.Equals("Pagada", StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("Estado inválido. Escribe Pendiente o Pagada.");
+
             Numero = numero;
             Cliente = cliente;
             MontoNeto = montoNeto;
-            Estado = estado;
             Iva = 0.19m;
             Fecha = DateTime.Now;
-        }
 
+            estado = char.ToUpper(estado[0]) + estado.Substring(1).ToLower();
+            Estado = estado;
+        }
 
         public decimal CalcularTotal()
         {
             return MontoNeto + (MontoNeto * Iva);
+        }
+
+        public void CambiarEstado(string nuevoEstado)
+        {
+            if (string.IsNullOrWhiteSpace(nuevoEstado))
+                throw new ArgumentException("Estado inválido (no puede estar vacío).");
+
+            if (!nuevoEstado.Equals("Pendiente", StringComparison.OrdinalIgnoreCase) &&
+                !nuevoEstado.Equals("Pagada", StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("Estado inválido. Escribe Pendiente o Pagada.");
+
+            if (nuevoEstado.Equals(Estado, StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("El nuevo estado debe ser distinto al estado actual.");
+
+            nuevoEstado = char.ToUpper(nuevoEstado[0]) + nuevoEstado.Substring(1).ToLower();
+            Estado = nuevoEstado;
         }
     }
 }

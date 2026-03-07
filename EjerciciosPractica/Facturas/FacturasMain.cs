@@ -6,11 +6,20 @@ namespace EjerciciosPractica.Facturas
 {
     public class FacturasMain
     {
+        static Factura? BuscarFacturaPorNumero(List<Factura> facturas, int numero)
+        {
+            foreach (Factura fac in facturas)
+            {
+                if (fac.Numero == numero)
+                    return fac;
+            }
+            return null; // no encontrada
+        }
+
         static void Main(string[] args)
         {
             List<Factura> facturas = new List<Factura>();
             int numBuscado;
-            //Factura? encontrada = null; //Variable para guardar la factura encontrada; por ahora está vacía
 
             while (true)
             {
@@ -130,17 +139,9 @@ namespace EjerciciosPractica.Facturas
                                 break;
                             }
 
-                            Factura? encontrada = null; //Variable para guardar la factura encontrada; por ahora está vacía
-                            encontrada = null;
+                            /*Factura? encontrada = null;*/ //Variable para guardar la factura encontrada; por ahora está vacía
 
-                            foreach (Factura fac in facturas)
-                            {
-                                if (fac.Numero == numBuscado)
-                                {
-                                    encontrada = fac;
-                                    break;
-                                }
-                            }
+                            Factura? encontrada = BuscarFacturaPorNumero(facturas, numBuscado);
 
                             if (encontrada == null)
                             {
@@ -176,52 +177,32 @@ namespace EjerciciosPractica.Facturas
                                 break;
                             }
 
-                            Factura? encontrada = null; //Variable para guardar la factura encontrada; por ahora está vacía
+                            Factura? encontrada = BuscarFacturaPorNumero(facturas, numBuscado);
 
-                            encontrada = null;
-
-                            foreach (Factura fac in facturas)
+                            if (encontrada == null)
                             {
-                                if(fac.Numero == numBuscado)
-                                { 
-                                    encontrada = fac; 
+                                Console.WriteLine("Factura no encontrada.");
+                                break;
+                            }
+
+                            while (true)
+                            {
+                                Console.Write("Ingrese nuevo estado (Pendiente/Pagada): ");
+                                string nuevoEstado = (Console.ReadLine() ?? "").Trim();
+
+                                try
+                                {
+                                    encontrada.CambiarEstado(nuevoEstado);
+                                    Console.WriteLine("Estado actualizado correctamente.");
                                     break;
                                 }
-                                   
-                            }
-                            if (encontrada != null)
-                            {
-                                
-                                Console.WriteLine("Factura encontrada");
-
-                                string nuevoEstado;
-                                while (true)
+                                catch (ArgumentException ex)
                                 {
-                                    Console.Write("Ingresar nuevo estado (Pendiente/Pagada): ");
-                                    nuevoEstado = Console.ReadLine() ?? "";
-
-                                    if (!string.IsNullOrWhiteSpace(nuevoEstado))
-                                    {
-                                        if (!nuevoEstado.Equals(encontrada.Estado, StringComparison.OrdinalIgnoreCase))
-                                        {
-                                            if (nuevoEstado.Equals("Pendiente", StringComparison.OrdinalIgnoreCase) || nuevoEstado.Equals("Pagada", StringComparison.OrdinalIgnoreCase))
-                                            {
-                                                encontrada.Estado = nuevoEstado;
-                                                Console.WriteLine("Estado Actualizado correctamente.");
-                                                break;
-                                            }
-                                            Console.WriteLine("Estado inválido. Escribe Pendiente o Pagada.");
-                                        }
-                                        else if(nuevoEstado == encontrada.Estado)
-                                            Console.WriteLine("El nuevo estado debe ser distinto al estado actual de la factura.");
-                                        
-                                    }
-                                    else if(string.IsNullOrWhiteSpace(nuevoEstado))
-                                        Console.WriteLine("Estado invalido. No puede estar vacio");
+                                    Console.WriteLine($"Error: {ex.Message}");
                                 }
+
                             }
-                            else
-                                Console.WriteLine("Factura no encontrada");
+
                             break;
                         }
 
@@ -239,16 +220,7 @@ namespace EjerciciosPractica.Facturas
                                 break;
                             }
 
-                            Factura? encontrada = null;
-
-                            foreach (Factura fac in facturas)
-                            {
-                                if(fac.Numero == numBuscado)
-                                {
-                                    encontrada = fac;
-                                    break;
-                                }
-                            }
+                            Factura? encontrada = BuscarFacturaPorNumero(facturas, numBuscado);
 
                             if(encontrada != null)
                             {
