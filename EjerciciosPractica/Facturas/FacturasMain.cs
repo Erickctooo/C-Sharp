@@ -18,7 +18,8 @@ namespace EjerciciosPractica.Facturas
 
         static void Main(string[] args)
         {
-            List<Factura> facturas = new List<Factura>();
+            FacturaService service = new FacturaService();
+
             int numBuscado;
 
             while (true)
@@ -42,6 +43,8 @@ namespace EjerciciosPractica.Facturas
                 {
                     case 1:
                         {
+
+                            //Numero factura
                             int numeroFactura;
                             while (true)
                             {
@@ -51,19 +54,19 @@ namespace EjerciciosPractica.Facturas
 
                                 Console.WriteLine("Número de factura inválido (debe ser entero > 0).");
                             }
-
+                            //Nombre cliente
                             string nombreCliente;
                             while (true)
                             {
                                 Console.Write("Ingresar nombre cliente: ");
                                 nombreCliente = Console.ReadLine() ?? "";
 
-                                if (!string.IsNullOrWhiteSpace(nombreCliente))  // IsNullOrWhiteSpace devuelve true si el string es null, está vacío o contiene únicamente espacios.
+                                if (!string.IsNullOrWhiteSpace(nombreCliente))  
                                     break;
 
                                 Console.WriteLine("Nombre de cliente inválido (no puede estar vacío).");
                             }
-
+                            //Monto factura
                             decimal montoFactura;
                             while (true)
                             {
@@ -73,7 +76,7 @@ namespace EjerciciosPractica.Facturas
 
                                 Console.WriteLine("Monto inválido (debe ser decimal > 0).");
                             }
-
+                            //Estado factura
                             string estadoFactura;
                             while (true)
                             {
@@ -98,7 +101,9 @@ namespace EjerciciosPractica.Facturas
                             try
                             {
                                 Factura f = new Factura(numeroFactura, nombreCliente, montoFactura, estadoFactura);
-                                facturas.Add(f);
+
+                                service.AgregarFactura(f);
+
                                 Console.WriteLine("FACTURA CREADA CON ÉXITO");
                             }
                             catch (ArgumentException ex)
@@ -111,13 +116,14 @@ namespace EjerciciosPractica.Facturas
 
                     case 2:
                         {
-                            if (facturas.Count == 0)
+
+                            if (service.ObtenerFacturas().Count == 0)
                             {
                                 Console.WriteLine("No hay facturas registradas.");
                                 break;
                             }
 
-                            foreach (Factura fac in facturas)
+                            foreach (Factura fac in service.ObtenerFacturas())
                             {
                                 Console.WriteLine($"N°Factura: {fac.Numero} - {fac.Cliente} - Total: {fac.CalcularTotal()} - Estado: {fac.Estado}");
                             }
@@ -126,7 +132,7 @@ namespace EjerciciosPractica.Facturas
 
                     case 3:
                         {
-                            if (facturas.Count == 0)
+                            if (service.ObtenerFacturas().Count == 0)
                             {
                                 Console.WriteLine("No hay facturas registradas.");
                                 break;
@@ -139,9 +145,8 @@ namespace EjerciciosPractica.Facturas
                                 break;
                             }
 
-                            /*Factura? encontrada = null;*/ //Variable para guardar la factura encontrada; por ahora está vacía
 
-                            Factura? encontrada = BuscarFacturaPorNumero(facturas, numBuscado);
+                            Factura? encontrada = service.BuscarFacturaPorNumero(numBuscado);
 
                             if (encontrada == null)
                             {
@@ -164,7 +169,7 @@ namespace EjerciciosPractica.Facturas
 
                     case 4:
                         {
-                            if (facturas.Count == 0)
+                            if (service.ObtenerFacturas().Count == 0)
                             {
                                 Console.WriteLine("No hay facturas registradas.");
                                 break;
@@ -177,7 +182,7 @@ namespace EjerciciosPractica.Facturas
                                 break;
                             }
 
-                            Factura? encontrada = BuscarFacturaPorNumero(facturas, numBuscado);
+                            Factura? encontrada = service.BuscarFacturaPorNumero(numBuscado);
 
                             if (encontrada == null)
                             {
@@ -208,11 +213,12 @@ namespace EjerciciosPractica.Facturas
 
                     case 5:
                         {
-                            if (facturas.Count == 0)
+                            if (service.ObtenerFacturas().Count == 0)
                             {
                                 Console.WriteLine("No hay facturas registradas.");
                                 break;
                             }
+
                             Console.Write("Ingrese el numero de la factura a eliminar: ");
                             if (!int.TryParse(Console.ReadLine(), out numBuscado))
                             {
@@ -220,23 +226,18 @@ namespace EjerciciosPractica.Facturas
                                 break;
                             }
 
-                            Factura? encontrada = BuscarFacturaPorNumero(facturas, numBuscado);
-
-                            if(encontrada != null)
+                            if (service.EliminarFactura(numBuscado))
                             {
-                                Console.WriteLine("Factura encontrada");
-                                Console.WriteLine("------------------");
-                                Console.WriteLine("Eliminando factura");
-                                facturas.Remove(encontrada);
-                                Console.WriteLine("Factura eliminada");
-
-                                break;
+                                Console.WriteLine("Factura eliminada.");
                             }
                             else
-                                Console.WriteLine("Factura no encontrada");
+                            {
+                                Console.WriteLine("Factura no encontrada.");
+                            }
+
                             break;
                         }
-                            
+
                     case 6:
                         {
                             Console.WriteLine("Saliendo del sistema...");
