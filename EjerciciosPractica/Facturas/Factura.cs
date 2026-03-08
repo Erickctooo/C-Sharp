@@ -5,16 +5,16 @@ namespace EjerciciosPractica.Facturas
     public class Factura
     {
         public int Numero { get; private set; }
-        public string Cliente { get; private set; }
+        public Cliente Cliente { get; private set; }
         public DateTime Fecha { get; private set; }
         public decimal MontoNeto { get; private set; }
         public decimal Iva { get; private set; }
         public string Estado { get; private set; }
 
-        public Factura(int numero, string cliente, decimal montoNeto, string estado)
+        public Factura(int numero, Cliente cliente, decimal montoNeto, string estado)
         {
             if (numero <= 0) throw new ArgumentException("El número debe ser mayor a 0.");
-            if (string.IsNullOrWhiteSpace(cliente)) throw new ArgumentException("El cliente no puede estar vacío.");
+            if (cliente == null) throw new ArgumentException("El cliente no puede ser nulo.");
             if (montoNeto <= 0) throw new ArgumentException("El monto neto debe ser mayor a 0.");
             if (string.IsNullOrWhiteSpace(estado)) throw new ArgumentException("El estado no puede estar vacío.");
 

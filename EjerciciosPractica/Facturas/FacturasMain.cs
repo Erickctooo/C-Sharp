@@ -2,23 +2,15 @@
 using System.Collections.Generic;
 using System.Text;
 
+
 namespace EjerciciosPractica.Facturas
 {
     public class FacturasMain
     {
-        static Factura? BuscarFacturaPorNumero(List<Factura> facturas, int numero)
-        {
-            foreach (Factura fac in facturas)
-            {
-                if (fac.Numero == numero)
-                    return fac;
-            }
-            return null; // no encontrada
-        }
-
+       
         static void Main(string[] args)
         {
-            FacturaService service = new FacturaService();
+            IFacturaService service = new FacturaService();
 
             int numBuscado;
 
@@ -66,6 +58,18 @@ namespace EjerciciosPractica.Facturas
 
                                 Console.WriteLine("Nombre de cliente inválido (no puede estar vacío).");
                             }
+                            //rut cliente
+                            string rutCliente;
+                            while (true)
+                            {
+                                Console.Write("Ingresar rut del cliente: ");
+                                rutCliente = Console.ReadLine() ?? "";
+
+                                if (!string.IsNullOrWhiteSpace(rutCliente))
+                                    break;
+
+                                Console.WriteLine("Rut del cliente inválido (no puede estar vacío).");
+                            }
                             //Monto factura
                             decimal montoFactura;
                             while (true)
@@ -100,7 +104,8 @@ namespace EjerciciosPractica.Facturas
 
                             try
                             {
-                                Factura f = new Factura(numeroFactura, nombreCliente, montoFactura, estadoFactura);
+                                Cliente c = new Cliente(nombreCliente , rutCliente);
+                                Factura f = new Factura(numeroFactura, c , montoFactura, estadoFactura);
 
                                 service.AgregarFactura(f);
 
@@ -125,7 +130,7 @@ namespace EjerciciosPractica.Facturas
 
                             foreach (Factura fac in service.ObtenerFacturas())
                             {
-                                Console.WriteLine($"N°Factura: {fac.Numero} - {fac.Cliente} - Total: {fac.CalcularTotal()} - Estado: {fac.Estado}");
+                                Console.WriteLine($"N°Factura: {fac.Numero} - {fac.Cliente.Nombre} - {fac.Cliente.Rut} - Total: {fac.CalcularTotal()} - Estado: {fac.Estado}");
                             }
                             break;
                         }
